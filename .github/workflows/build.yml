@@ -1,0 +1,65 @@
+name: Build Flash3DS (CIA + 3DSX)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compile-3ds:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Flash3DS (ELF, SMDH, 3DSX)
+        run: make
+
+      - name: Pass compiled files to CIA packager
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-intermediate
+          path: |
+            Flash3DS.elf
+            Flash3DS.smdh
+            Flash3DS.3dsx
+
+  package-cia:
+    needs: compile-3ds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled ELF/SMDH/3DSX
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-intermediate
+
+      - name: Build Flash3DS.cia
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build_cia.py
+
+      - name: Upload Flash3DS-CIA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flash3DS-CIA
+          path: |
+            Flash3DS.cia
+            Flash3DS.3dsx
+            flashcards.csv
+
+      - name: Publish GitHub Release (for FBI QR / direct download)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes || true
+          gh release create latest Flash3DS.cia Flash3DS.3dsx flashcards.csv \
+            --title "Flash3DS v1.0" \
+            --notes "FBI ile kurmak icin Flash3DS.cia dosyasini indir (25 Kadin Dogum Sozlu karti dahili olarak yuklu gelir)."

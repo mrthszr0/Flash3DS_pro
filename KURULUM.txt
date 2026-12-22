@@ -1,0 +1,17 @@
+Flash3DS v1.0 (Hatasiz Temiz Kurulum + 25 Dahili Kadin Dogum Karti)
+====================================================================
+
+1. YENI GITHUB DEPOSU AC (Public):
+   github.com -> New Repository -> Isim: Flash3DS -> Public -> "Add a README file" isaretle -> Create.
+
+2. CODESPACES ILE TEK KOMUTTA YUKLE:
+   Code -> Codespaces -> Create codespace on main -> Sol tarafa Flash3DS-Final.zip yukle.
+   Alttaki terminale su tek satiri yapistirip Enter'a bas:
+   unzip -o Flash3DS-Final.zip && cp -r Flash3DS/. . && rm -rf Flash3DS Flash3DS-Final.zip && git add . && git commit -m "Flash3DS v1.0" && git push
+
+3. INDIR VE 3DS'E KUR (~40 saniye):
+   Actions -> Build Flash3DS (CIA + 3DSX) yesil tik olunca:
+   - Releases -> Flash3DS v1.0 -> Flash3DS.cia linkini QR kod yapip FBI -> Remote Install -> Scan QR Code ile kur, VEYA
+   - Artifacts -> Flash3DS-CIA indirip FTPD ile /cias/ klasorune at ve FBI ile kur.
+
+NOT: 25 Kadin Dogum Sozlu karti uygulamanin ICINDE HAZIR gelir; ekstra CSV atmasan bile acar acmaz calisir!
